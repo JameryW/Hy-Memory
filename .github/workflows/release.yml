@@ -96,7 +96,7 @@ jobs:
           node-version: 24
       - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff
         with:
-          python-version: "3.12"
+          python-version: "3.14.11"
           enable-cache: true
           cache-dependency-glob: memhub/apps/core/uv.lock
       - run: corepack enable
@@ -162,7 +162,7 @@ jobs:
           node-version: 24
       - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff
         with:
-          python-version: "3.12"
+          python-version: "3.14.11"
           enable-cache: true
           cache-dependency-glob: memhub/apps/core/uv.lock
       - run: corepack enable
@@ -333,7 +333,7 @@ jobs:
           node-version: 24
       - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff
         with:
-          python-version: "3.12"
+          python-version: "3.14.11"
           enable-cache: true
           cache-dependency-glob: memhub/apps/core/uv.lock
       - run: corepack enable
