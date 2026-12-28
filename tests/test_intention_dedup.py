@@ -17,6 +17,8 @@ import uuid
 from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional
 
+import pytest
+
 from hy_memory.models.memory import MemoryLayer, MemoryStatus, MemoryNode
 from hy_memory.pipelines._retrieval.intention import (
     _cosine,
@@ -46,15 +48,25 @@ def _run(coro):
         loop.close()
 
 
-class _FakeEmbedByHash:
-    """按 text hash 分配 one-hot 稀疏向量：hash 相同 → cosine=1；不同 → cosine=0。"""
+@pytest.fixture(autouse=True)
+def _reset_embedding_indices(monkeypatch):
+    monkeypatch.setattr(_FakeOneHotEmbed, "indices", {})
+
+
+class _FakeOneHotEmbed:
+    """同一用例中相同文本共享下标，不同文本占用正交维度。"""
+
+    indices: Dict[int, Dict[str, int]] = {}
 
     def __init__(self, dims: int = 64):
         self.dims = dims
 
     def vec_for(self, text: str) -> List[float]:
         v = [0.0] * self.dims
-        v[abs(hash(text)) % self.dims] = 1.0
+        indices = self.indices.setdefault(self.dims, {})
+        index = indices.setdefault(text, len(indices))
+        assert index < self.dims, "increase fake embedding dimensions"
+        v[index] = 1.0
         return v
 
     async def embed_batch(self, texts):
@@ -144,7 +156,7 @@ def _make_intention_node(
         session_id=session_id,
         layer=MemoryLayer.L7_INTENTION,
         content=content,
-        embedding=embedding or _FakeEmbedByHash(dims).vec_for(content),
+        embedding=embedding or _FakeOneHotEmbed(dims).vec_for(content),
         status=MemoryStatus.ACTIVE,
         is_latest=True,
         tags=list(tags or []),
@@ -328,7 +340,7 @@ def test_recall_intentions_dedup_and_async_delete_end_to_end():
     """端到端：VDB 里 3 条完全一样的月底新品 + 1 条家长会；limit=3 时 kept=2，
     另 2 条月底新品异步从 VDB 被删。"""
     vs = _FakeVectorStore()
-    emb = _FakeEmbedByHash(dims=32)
+    emb = _FakeOneHotEmbed(dims=32)
     fixed_now = datetime(2025, 8, 6, 12, 0)
     ma = datetime(2025, 8, 6)
     vu = datetime(2025, 8, 31, 23, 59)
@@ -368,7 +380,7 @@ def test_recall_intentions_dedup_and_async_delete_end_to_end():
 def test_recall_intentions_different_valid_until_all_returned():
     """两个 memory_at 相同、valid_until 不同的意图 → 都召回，都不删。"""
     vs = _FakeVectorStore()
-    emb = _FakeEmbedByHash(dims=32)
+    emb = _FakeOneHotEmbed(dims=32)
     fixed_now = datetime(2025, 8, 6, 12, 0)
     ma = datetime(2025, 8, 6)
 
@@ -394,7 +406,7 @@ def test_recall_intentions_different_valid_until_all_returned():
 def test_recall_intentions_expired_converted_to_l2():
     """valid_until 已过 → 惰性 update_payload 转 L2_FACT，不进返回结果。"""
     vs = _FakeVectorStore()
-    emb = _FakeEmbedByHash(dims=32)
+    emb = _FakeOneHotEmbed(dims=32)
     yesterday = datetime.now() - timedelta(days=1)
 
     n = _make_intention_node(
@@ -459,7 +471,7 @@ def _make_writer():
     cfg = MemoryConfig.from_env()
     writer = MemoryWriter(
         cfg,
-        embed_service=_FakeEmbedByHash(dims=32),
+        embed_service=_FakeOneHotEmbed(dims=32),
         vector_store=_FakeVectorStore(),
         cache=None,
     )
@@ -478,7 +490,7 @@ def _make_req(user_id="u1", agent_id="a1"):
 def test_writer_batch_dedup_pure_function_same_valid_until():
     """纯函数：3 条同 content + 同 valid_until → drop 2 条。"""
     from hy_memory.pipelines.writer import MemoryWriter
-    emb = _FakeEmbedByHash(dims=16)
+    emb = _FakeOneHotEmbed(dims=16)
     vu = datetime(2025, 8, 8)
     intentions = [
         {"content": "月底发新品", "valid_until": vu, "tags": ["work"]},
@@ -493,7 +505,7 @@ def test_writer_batch_dedup_pure_function_same_valid_until():
 def test_writer_batch_dedup_different_valid_until_keeps_all():
     """核心 case：同 content，valid_until 不同 → 都保留，不判重。"""
     from hy_memory.pipelines.writer import MemoryWriter
-    emb = _FakeEmbedByHash(dims=16)
+    emb = _FakeOneHotEmbed(dims=16)
     intentions = [
         {"content": "周五要开会", "valid_until": datetime(2025, 8, 8)},   # 本周五
         {"content": "周五要开会", "valid_until": datetime(2025, 8, 15)},  # 下周五
@@ -506,7 +518,7 @@ def test_writer_batch_dedup_different_valid_until_keeps_all():
 def test_writer_batch_dedup_none_valid_until_all_none_treated_same():
     """valid_until 全为 None 且同 content → 依然判重（None 视作同一 key）。"""
     from hy_memory.pipelines.writer import MemoryWriter
-    emb = _FakeEmbedByHash(dims=16)
+    emb = _FakeOneHotEmbed(dims=16)
     intentions = [
         {"content": "老板画的饼", "valid_until": None},
         {"content": "老板画的饼", "valid_until": None},
@@ -519,7 +531,7 @@ def test_writer_batch_dedup_none_valid_until_all_none_treated_same():
 def test_writer_batch_dedup_none_vs_some_not_deduped():
     """一条 valid_until=None，一条有 → 分属不同桶，不判重。"""
     from hy_memory.pipelines.writer import MemoryWriter
-    emb = _FakeEmbedByHash(dims=16)
+    emb = _FakeOneHotEmbed(dims=16)
     intentions = [
         {"content": "写小说", "valid_until": None},
         {"content": "写小说", "valid_until": datetime(2025, 12, 31)},
@@ -553,7 +565,7 @@ def test_writer_store_intentions_e2e_batch_dedup():
     from hy_memory.config import MemoryConfig
     from hy_memory.pipelines.writer import MemoryWriter
     cfg = MemoryConfig.from_env()
-    writer = MemoryWriter(cfg, embed_service=_FakeEmbedByHash(dims=32),
+    writer = MemoryWriter(cfg, embed_service=_FakeOneHotEmbed(dims=32),
                           vector_store=vs, cache=None)
     req = _make_req()
     vu = datetime(2025, 8, 8)
