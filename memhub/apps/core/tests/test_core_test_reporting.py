@@ -252,3 +252,17 @@ def test_generated_test_index_covers_every_test_file_once() -> None:
     assert len(rows) == len(files)
     assert [row.split("`", 2)[1] for row in rows] == files
     assert rendered.endswith(f"共 {len(files)} 个测试文件。\n")
+
+
+def test_summary_exposes_collection_errors_even_without_failed_tests(tmp_path):
+    import runpy
+
+    script = Path(__file__).resolve().parents[3] / "scripts" / "summarize_core_test_report.py"
+    summarize = runpy.run_path(str(script))["summarize"]
+    run = {"suite": "core-audit", "failed": 0, "errors": 2, "not_run": 15, "exit_status": 2}
+    (tmp_path / "run.json").write_text(json.dumps(run), encoding="utf-8")
+    summary = summarize(tmp_path)
+    assert "- Failed: 0" in summary
+    assert "- Errors: 2" in summary
+    assert "- Not run: 15" in summary
+    assert "- Pytest exit status: 2" in summary
