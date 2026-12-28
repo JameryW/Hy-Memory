@@ -81,6 +81,7 @@ export const NOTICE_CHARACTERS = 2000;
  * after the fact as a late, budget-blowing call.
  */
 const WRITEBACK_RESERVE_MS = 250;
+class RecallBudgetExhausted extends Error {}
 /** Shortest Core search worth starting; below this the deadline decides. */
 const MIN_CORE_SEARCH_TIMEOUT_MS = 250;
 const BOUNDARY_STDOUT_BYTES = 64 * 1024;
@@ -288,7 +289,7 @@ export async function runRecallInjection(
           : {}),
       };
       const remaining = coreDeadline - Date.now() - WRITEBACK_RESERVE_MS;
-      if (remaining <= 0) throw new Error("budget_exhausted");
+      if (remaining <= 0) throw new RecallBudgetExhausted();
       const searchTimeout = Math.max(
         MIN_CORE_SEARCH_TIMEOUT_MS,
         Math.min(CORE_SEARCH_TIMEOUT_MS, remaining),
@@ -328,11 +329,12 @@ export async function runRecallInjection(
     memory = null;
     counts.hits = 0;
     counts.evidence = 0;
-    outcome = deadline.aborted
-      ? "timeout"
-      : error instanceof BrokerClientError && DENIED.has(error.code)
-        ? "denied"
-        : "unavailable";
+    outcome =
+      deadline.aborted || error instanceof RecallBudgetExhausted
+        ? "timeout"
+        : error instanceof BrokerClientError && DENIED.has(error.code)
+          ? "denied"
+          : "unavailable";
   }
   const reported = await notice;
   const captured = await capture;

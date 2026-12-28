@@ -640,6 +640,22 @@ describe("WorkBuddy recall injection hook", () => {
     expect(Date.now() - started).toBeLessThan(500);
   });
 
+  it("reports timeout when only the writeback reserve remains", async () => {
+    const { env, calls } = await fixture({ hits: [] });
+    const result = await runRecallInjection(
+      "workbuddy",
+      prompt("继续上次的任务"),
+      env,
+      { startedAt: Date.now(), budgetMs: 200 },
+    );
+
+    expect(result.outcome).toBe("timeout");
+    expect(result.stdout).toBe("");
+    expect(calls.some((call) => call.url === "/api/v1/context/search")).toBe(
+      false,
+    );
+  });
+
   it("spends no fresh timeout after the process budget is already gone", async () => {
     const { env } = await fixture({ coreDelayMs: 10_000 });
     const started = Date.now();
