@@ -3,10 +3,10 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
 
-import pytest
-
 import one_memory.model_content_permissions as content
+import pytest
 from one_memory.model_content_permissions import ModelContentPermissionError
+
 from tests.test_model_content_permissions import SOURCE, USER, Environment, evidence_value
 from tests.test_model_content_permissions import env as env
 

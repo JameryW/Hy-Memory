@@ -524,6 +524,7 @@ def test_default_discovery_cannot_bypass_hy_when_hy_fails(tmp_path, monkeypatch)
     from one_memory.matters.model import MatterModel
     from one_memory.matters.models import DiscoveryInput
     from one_memory.matters.store import MatterStore
+
     async def scenario():
         processor, record, _ = setup(tmp_path, Bridge(fail=True))
         try:

@@ -6,14 +6,14 @@ import sqlite3
 import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
-
-from one_memory.database_access import close_main_databases
-from one_memory.imports.models import EvidenceOrigin, OriginMetadata, WrittenBy
 from one_memory.model_content_permissions import (
     ModelContentPermissionError,
     ModelContentPermissionSnapshot,
     model_content_evidence_snapshot,
 )
+
+from one_memory.database_access import close_main_databases
+from one_memory.imports.models import EvidenceOrigin, OriginMetadata, WrittenBy
 from one_memory.model_content_routes import model_content_router
 from tests.test_model_content_permissions import (
     SOURCE,

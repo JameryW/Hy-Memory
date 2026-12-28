@@ -4,11 +4,11 @@ import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 
-import pytest
-
 import one_memory.model_content_permissions as content
-from one_memory.database_access import close_main_databases
+import pytest
 from one_memory.model_content_permissions import ModelContentPermissionError
+
+from one_memory.database_access import close_main_databases
 from tests.test_model_content_bulk import many_records
 from tests.test_model_content_permissions import USER
 from tests.test_model_content_permissions import env as env

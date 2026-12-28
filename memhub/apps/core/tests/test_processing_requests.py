@@ -5,16 +5,15 @@ from pathlib import Path
 from threading import Barrier
 from uuid import UUID
 
-import pytest
-from pydantic import ValidationError
-
 import one_memory.processing_requests as requests_module
+import pytest
 from one_memory.processing_requests import (
     ProcessingRequest,
     ProcessingRequestConflictError,
     ProcessingRequestState,
     ProcessingRequestStore,
 )
+from pydantic import ValidationError
 
 
 def create(store: ProcessingRequestStore, **changes: object) -> ProcessingRequest:

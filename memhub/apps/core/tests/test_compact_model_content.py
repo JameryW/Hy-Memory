@@ -4,11 +4,11 @@ import json
 import sqlite3
 
 import pytest
-
 from one_memory.model_content_permissions import (
     ModelContentPermissionError,
     ModelContentPermissionStore,
 )
+
 from tests.test_model_content_bulk import many_records
 from tests.test_model_content_permissions import USER, evidence_value
 from tests.test_model_content_permissions import env as env

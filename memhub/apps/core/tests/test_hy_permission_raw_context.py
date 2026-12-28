@@ -13,6 +13,7 @@ from hy_memory.client import HyMemoryClient
 from hy_memory.data.vector_store_chroma import ChromaVectorStore
 from hy_memory.models.memory import MemoryLayer, MemoryNode
 from hy_memory.pipelines._retrieval.reconcile_retrieval import ReconcileHybridRetriever
+from one_memory.model_content_permissions import ModelContentPermissionStore
 
 from one_memory.hy_permission_context import permission_bridge_factory
 from one_memory.hy_response_guard import HyReconcileGuard, HyResponseGuard
@@ -31,7 +32,6 @@ from one_memory.imports.storage import EvidenceStore
 from one_memory.memory_governance import MemoryGovernanceStore
 from one_memory.memory_processing import MemoryProcessingSupervisor
 from one_memory.memory_tasks import MemoryTaskStore, evidence_ref
-from one_memory.model_content_permissions import ModelContentPermissionStore
 from one_memory.model_profiles import (
     ModelCapabilities,
     ModelProfileInput,

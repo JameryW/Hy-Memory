@@ -5,10 +5,10 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from unittest.mock import patch
 
-import pytest
-
 import one_memory.model_content_permissions as content
+import pytest
 from one_memory.model_content_permissions import ModelContentPermissionError
+
 from tests.test_model_content_permissions import USER, evidence_value
 from tests.test_model_content_permissions import env as env
 

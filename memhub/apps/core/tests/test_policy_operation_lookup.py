@@ -6,9 +6,9 @@ from uuid import uuid4
 import pytest
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.testclient import TestClient
-
 from one_memory.model_policy_activation import ModelPolicyActivation
 from one_memory.model_policy_routes import continuous_policy_router, safe_policy
+
 from tests.test_model_content_permissions import env as env  # noqa: F401
 from tests.test_model_policy_activation import request
 

@@ -9,16 +9,16 @@ from threading import Barrier
 from time import perf_counter
 from unittest.mock import patch
 
-import pytest
-from pydantic import ValidationError
-
 import one_memory.model_content_permissions as content
-from one_memory.database_access import close_main_databases
+import pytest
 from one_memory.model_content_permissions import (
     ModelContentPermissionError,
     ModelContentPermissionSnapshot,
     ModelContentPermissionStore,
 )
+from pydantic import ValidationError
+
+from one_memory.database_access import close_main_databases
 from tests.test_model_content_permissions import SOURCE, USER, evidence_value
 from tests.test_model_content_permissions import env as env
 

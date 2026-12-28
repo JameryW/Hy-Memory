@@ -3290,8 +3290,8 @@ def test_no_model_permission_parks_without_sending(tmp_path) -> None:
     from one_memory.imports.storage import EvidenceStore
     from one_memory.memory_governance import MemoryGovernanceStore
     from one_memory.memory_processing import MemoryProcessingSupervisor
-    from one_memory.memory_tasks import MemoryTaskStore
     from one_memory.memory_server.config_state import ConfigStore
+    from one_memory.memory_tasks import MemoryTaskStore
     from one_memory.model_profiles import (
         ModelCapabilities,
         ModelProfileInput,
@@ -4233,10 +4233,13 @@ def test_pause_before_hy_releases_an_already_claimed_job(tmp_path) -> None:
     assert current is not None
     assert current.state == PENDING
     with sqlite3.connect(path) as connection:
-        assert connection.execute(
-            "SELECT hy_invoked FROM memory_write_jobs WHERE job_id=?",
-            (record.job_id,),
-        ).fetchone()[0] == 0
+        assert (
+            connection.execute(
+                "SELECT hy_invoked FROM memory_write_jobs WHERE job_id=?",
+                (record.job_id,),
+            ).fetchone()[0]
+            == 0
+        )
 
 
 def test_pause_after_first_hy_call_does_not_interrupt_the_current_job(tmp_path) -> None:

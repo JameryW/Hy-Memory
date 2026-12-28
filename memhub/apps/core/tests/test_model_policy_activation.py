@@ -4,9 +4,9 @@ from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
 import pytest
+from one_memory.model_policy_activation import ModelPolicyActivation
 
 from one_memory import continuous_policy as policy
-from one_memory.model_policy_activation import ModelPolicyActivation
 from one_memory.model_profiles import ModelCapabilities, ModelProfileInput, ModelProfilePatch
 from one_memory.secrets import SecretStoreUnavailableError
 from tests.test_model_content_permissions import env as env  # noqa: F401
@@ -392,6 +392,7 @@ def test_backlog_scan_does_not_hold_the_single_writer(env, monkeypatch):
 
 def test_activation_helper_is_transactional_and_restores_row_factory(env, monkeypatch):
     from one_memory.model_content_permissions import ModelContentPermissionStore
+
     from one_memory.model_profiles import ModelProfileStore
 
     other = new_profile(env)

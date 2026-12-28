@@ -1,10 +1,10 @@
 import asyncio
 
 import pytest
+from one_memory.processing_requests import ProcessingRequestStore
 
 from one_memory.hy_memory_bridge import HyMemoryBridgeError
 from one_memory.processing_coordinator import ProcessingCoordinator
-from one_memory.processing_requests import ProcessingRequestStore
 from tests.test_continuous_processing_bridge import enable, put_after_policy, transition
 from tests.test_model_processing_permissions import h as h  # noqa: F401
 

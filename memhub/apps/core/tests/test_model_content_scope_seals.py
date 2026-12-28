@@ -4,8 +4,8 @@ import sqlite3
 from unittest.mock import patch
 
 import pytest
-
 from one_memory.model_content_permissions import ModelContentPermissionError
+
 from tests.test_model_content_bulk import many_records
 from tests.test_model_content_permissions import env as env
 from tests.test_model_content_permissions import evidence_value

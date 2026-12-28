@@ -7,8 +7,8 @@ from uuid import uuid4
 
 import httpx
 import pytest
-
 from one_memory.continuous_permission_bridge import ContinuousPermissionReceipt
+
 from one_memory.hy_memory_bridge import HyMemoryBridgeError
 from one_memory.memory_tasks import MemoryTaskStatus
 from one_memory.model_probe import ModelProber

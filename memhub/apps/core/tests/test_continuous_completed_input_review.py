@@ -6,9 +6,9 @@ from contextlib import closing
 from uuid import uuid4
 
 import pytest
+from one_memory.continuous_permission_bridge import ContinuousPermissionReceipt
 
 from one_memory import continuous_policy
-from one_memory.continuous_permission_bridge import ContinuousPermissionReceipt
 from one_memory.hy_memory_bridge import HyMemoryBridgeError
 from one_memory.imports.models import EvidenceInput
 from one_memory.imports.sources.registry import RootCandidateKind

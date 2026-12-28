@@ -8,6 +8,7 @@ current final-state boolean.
 
 from __future__ import annotations
 
+import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -167,7 +168,7 @@ class ModelProcessingPermissionGuard:
             )
 
     @contextmanager
-    def _task_write(self) -> Iterator[object]:
+    def _task_write(self) -> Iterator[sqlite3.Connection]:
         from one_memory.database import take_the_write_lock_first
         from one_memory.database_access import main_database
 

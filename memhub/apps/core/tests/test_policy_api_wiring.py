@@ -87,9 +87,10 @@ def test_backfill_puts_history_on_write_jobs_without_scheduling_memory_tasks(tmp
         task_table = connection.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='memory_tasks'"
         ).fetchone()
-        assert task_table is None or connection.execute(
-            "SELECT COUNT(*) FROM memory_tasks"
-        ).fetchone()[0] == 0
+        assert (
+            task_table is None
+            or connection.execute("SELECT COUNT(*) FROM memory_tasks").fetchone()[0] == 0
+        )
 
 
 def test_source_pause_skips_history_until_the_source_is_reenabled(tmp_path) -> None:
