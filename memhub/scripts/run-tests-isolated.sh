@@ -89,7 +89,7 @@ run_core_tests() {
     else
       status=$?
     fi
-    python3 "$ROOT/scripts/audit_core_test_design.py" "$report_dir" "$ROOT/apps/core/tests"
+    uv run --project apps/core python "$ROOT/scripts/audit_core_test_design.py" "$report_dir" "$ROOT/apps/core/tests"
     python3 "$ROOT/scripts/summarize_core_test_report.py" "$report_dir"
     return "$status"
   fi
@@ -98,7 +98,7 @@ run_core_tests() {
   else
     status=$?
   fi
-  python3 "$ROOT/scripts/audit_core_test_design.py" "$report_dir" "$ROOT/apps/core/tests"
+  uv run --project apps/core python "$ROOT/scripts/audit_core_test_design.py" "$report_dir" "$ROOT/apps/core/tests"
   return "$status"
 }
 
