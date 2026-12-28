@@ -1457,6 +1457,14 @@ def test_the_graph_store_opens_only_when_opted_in(monkeypatch) -> None:
     assert graph_store_enabled() is False
 
 
+@pytest.mark.parametrize("value", ["0", "false", "off", "disabled", "kuzu-typo"])
+def test_non_kuzu_settings_keep_the_graph_store_closed(monkeypatch, value) -> None:
+    from one_memory.hy_memory_bridge import graph_store_enabled
+
+    monkeypatch.setenv("ONE_MEMORY_GRAPH_STORE", value)
+    assert graph_store_enabled() is False
+
+
 def test_the_client_mode_follows_the_graph_store_switch(tmp_path, monkeypatch) -> None:
     """`ultra` forces kuzu open, so the mode handed to HY must not be constant.
 

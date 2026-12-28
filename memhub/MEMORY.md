@@ -1,6 +1,6 @@
 # Hy Memory 使用与配置
 
-更新：2026-10-12
+更新：2026-12-28
 
 本文说明 MemHub 当前使用的 Hy Memory SDK、配置边界，以及直接使用 SDK 时如何
 write、search，并把搜索结果格式化为可交给模型的 memory text chunk。
@@ -16,7 +16,7 @@ write、search，并把搜索结果格式化为可交给模型的 memory text ch
 ```text
 distribution: hy-memory
 version:      2.0.1
-mode:         按运行时配置选择
+mode:         pro（显式启用图存储时为 ultra）
 reader:       hybrid
 ```
 
@@ -29,7 +29,7 @@ Governance 和撤权边界。
 MemHub 对 SDK 使用以下公开、可复现的本地策略：
 
 - vector store 使用受管数据目录中的 Chroma；
-- graph store 使用受管数据目录中的 Kuzu；
+- 图存储默认关闭，启用后使用受管数据目录中的 Kuzu；
 - cache 与 history 使用 SQLite；
 - reader 使用 `hybrid`；
 - reranker 默认关闭，不引入 Torch、Transformers 或额外模型；
@@ -40,6 +40,48 @@ MemHub 对 SDK 使用以下公开、可复现的本地策略：
 这些默认值集中在
 `apps/core/src/one_memory/hy_runtime_config.py`，并由发布测试和 lockfile 共同约束。
 独立脚本若绕过 MemHub 直接导入 SDK，应自行显式配置存储目录和模型端点。
+
+### SDK 行为配置
+
+MemHub 在导入 SDK 前写入下列环境变量，覆盖宿主进程中的同名值。
+表格列出导入时的初始值。创建客户端时，`hy_memory_bridge.py` 会再检查图存储开关。
+默认使用 `pro` 模式并将 `MEMORY_ENABLE_GRAPH` 设为 `false`。
+只有将 `ONE_MEMORY_GRAPH_STORE` 设为 `kuzu` 才会启用图存储并切换到 `ultra` 模式。
+该值忽略大小写和首尾空白，其他值均保持关闭。
+两种模式都使用 `hybrid` 混合检索。
+本地重排和图谱重排均关闭。数据目录、日志级别和模型凭据由运行时单独管理。
+
+| 环境变量 | 固定值 |
+|---|---|
+| `MEMORY_MODE` | `ultra` |
+| `MEMORY_ENABLE_GRAPH` | `true` |
+| `MEMORY_GRAPH_RERANK_ENABLED` | `false` |
+| `MEMORY_GRAPH_TEMPORAL_SPINE` | `true` |
+| `MEMORY_TOPIC_SUMMARY_ENABLED` | `false` |
+| `MEMORY_EPISODE_SUMMARY_ENABLED` | `false` |
+| `MEMORY_EPISODE_RECALL_ENABLED` | `true` |
+| `MEMORY_DYNAMIC_EPISODE_ENABLED` | `true` |
+| `MEMORY_SESSION_EPISODE_ENABLED` | `false` |
+| `MEMORY_SESSION_EPISODE_CONTEXT_ENABLED` | `false` |
+| `MEMORY_EPISODE_CAPSULE_CONTEXT_ENABLED` | `true` |
+| `MEMORY_EPISODE_CAPSULE_QUERY_MIN` | `0.65` |
+| `MEMORY_EPISODE_CAPSULE_ASSIGNMENT_MIN` | `0.60` |
+| `MEMORY_EPISODE_CAPSULE_FIRST_RANK_MAX` | `3` |
+| `MEMORY_EPISODE_CAPSULE_MEMBER_LIMIT` | `3` |
+| `MEMORY_ENABLE_INTENTION` | `false` |
+| `MEMORY_ENABLE_QUERY_REWRITE` | `false` |
+| `MEMORY_FEW_SHOT_ENABLED` | `true` |
+| `MEMORY_HYBRID_V2_QUERY_EXPAND` | `1` |
+| `MEMORY_HYBRID_V2_GEO_INTENT_PRIOR` | `0.6` |
+| `MEMORY_HYBRID_V2_DIVERSITY` | `1` |
+| `MEMORY_HYBRID_V2_TEMPORAL_ADMIT_PRIOR` | `0.55` |
+| `MEMORY_HYBRID_V2_TEMPORAL_BOOST` | `0.18` |
+| `MEMORY_CROSS_DOMAIN_CON_THRESHOLD` | `0.5` |
+| `MEMORY_READER_ENABLE_SUMMARY` | `false` |
+| `MEMORY_SUMMARY_ENABLED_IN_SYS2` | `false` |
+| `MEMORY_LOCAL_RERANK_ENABLED` | `false` |
+| `RECONCILE_ENABLED` | `true` |
+| `HY_MEMORY_READER` | `hybrid` |
 
 ## 原生 SDK 初始化
 

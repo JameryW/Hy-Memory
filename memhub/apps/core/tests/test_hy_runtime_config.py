@@ -6,7 +6,9 @@ from going unnoticed.
 """
 
 import re
+import tomllib
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -61,6 +63,18 @@ def test_the_installed_sdk_is_the_pinned_one():
 
 
 def test_the_pin_matches_the_lock_file_and_its_wheel():
-    lock = (DOCUMENT.parent / "apps/core/uv.lock").read_text(encoding="utf-8")
-    assert f"{HY_MEMORY_DISTRIBUTION}/{HY_MEMORY_VERSION}/" in lock
-    assert f'specifier = "=={HY_MEMORY_VERSION}"' in lock
+    with (DOCUMENT.parent / "apps/core/uv.lock").open("rb") as stream:
+        packages = tomllib.load(stream)["package"]
+    [core] = [p for p in packages if p["name"] == "one-memory"]
+    [sdk] = [p for p in packages if p["name"] == HY_MEMORY_DISTRIBUTION]
+    [requirement] = [
+        req for req in core["metadata"]["requires-dist"] if req["name"] == HY_MEMORY_DISTRIBUTION
+    ]
+    assert requirement["specifier"] == f"=={HY_MEMORY_VERSION}"
+    assert sdk["version"] == HY_MEMORY_VERSION
+    prefix = f"{HY_MEMORY_DISTRIBUTION.replace('-', '_')}-{HY_MEMORY_VERSION}-"
+    assert sdk["wheels"]
+    for wheel in sdk["wheels"]:
+        filename = Path(urlsplit(wheel["url"]).path).name
+        assert filename.startswith(prefix) and filename.endswith(".whl")
+        assert re.fullmatch(r"sha256:[0-9a-f]{64}", wheel["hash"])

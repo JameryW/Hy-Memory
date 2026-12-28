@@ -68,10 +68,8 @@ def graph_store_enabled() -> bool:
     `client.py`); that part is handled in `build_hy_memory_config`.
     """
     raw = os.environ.get("ONE_MEMORY_GRAPH_STORE", "").strip().lower()
-    # Unset means closed. An explicit value other than `none` opts back in.
-    if not raw:
-        return False
-    return raw != "none"
+    # A false-like value or typo must not opt into opening the native database.
+    return raw == "kuzu"
 
 
 _HY_CLIENT_INITIALIZATION_LOCK = threading.Lock()

@@ -10,6 +10,7 @@ from contextlib import closing
 
 import pytest
 
+from one_memory.embedding_assets import verify_assets
 from one_memory.imports.grants import SourceGrantStore
 from one_memory.imports.sources.registry import RootCandidateKind
 from one_memory.imports.storage import EvidenceStore
@@ -152,6 +153,8 @@ def test_symlink_rejected(tmp_path, kind):
 
 
 def test_local_existing_integration_indexes_only_after_explicit_start(tmp_path):
+    # Identify missing or corrupted model files before waiting on the worker.
+    verify_assets()
     store, evidence, gen = configured(tmp_path)
     source = tmp_path / "source"
     source.mkdir()
