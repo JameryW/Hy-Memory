@@ -2,6 +2,16 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# Resolve the interpreter before replacing HOME so nested tools can reuse it.
+version="$(cat "$ROOT/.python-version")"
+if ! interpreter="$(uv python find --system "$version" 2>/dev/null)"; then
+  uv python install --no-bin "$version"
+  interpreter="$(uv python find --system "$version")"
+fi
+export UV_PYTHON="$interpreter"
+export PATH="$(dirname "$interpreter"):$PATH"
+python3 -I -c 'import platform, sys; sys.exit(0 if platform.python_version() == sys.argv[1] else "Python version mismatch")' "$version"
+
 REAL_HOME="${ONE_MEMORY_TEST_REAL_HOME:-$(python3 -c 'import os, pwd; print(pwd.getpwuid(os.getuid()).pw_dir)')}"
 RUN_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/one-memory-tests.XXXXXX")"
 TEST_CACHE_ROOT="${ONE_MEMORY_TEST_CACHE_ROOT:-$REAL_HOME/.cache}"

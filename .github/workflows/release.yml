@@ -35,19 +35,22 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
+      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff
+        with:
+          python-version: "3.14.11"
       - name: Refuse a tag that is not public-release ready
         env:
           MEMHUB_PUBLIC_NPM_PACKAGE: memhub-cli
           MEMHUB_PUBLIC_REPOSITORY: ${{ github.repository }}
           MEMHUB_PUBLIC_BUNDLE_ID: io.github.tencent-hunyuan.hy-memory.memhub
-        run: python3 scripts/verify_public_release_ready.py --source-only --json
+        run: uv run --no-project python scripts/verify_public_release_ready.py --source-only --json
       - name: Export and scan the exact public source snapshot
         shell: bash
         run: |
           set -euo pipefail
           snapshot="$RUNNER_TEMP/memhub-public-snapshot"
-          python3 scripts/export_public_snapshot.py "$snapshot"
-          python3 scripts/verify_public_snapshot.py "$snapshot" --json
+          uv run --no-project python scripts/export_public_snapshot.py "$snapshot"
+          uv run --no-project python scripts/verify_public_snapshot.py "$snapshot" --json
       - id: release
         name: Verify tag, version and build contract
         shell: bash
@@ -183,7 +186,7 @@ jobs:
           developer_id_g2="$RUNNER_TEMP/DeveloperIDG2CA.cer"
           apple_root="$RUNNER_TEMP/AppleRootCA.pem"
           password=$(openssl rand -hex 24)
-          CERTIFICATE_PATH="$certificate" python3 -c '
+          CERTIFICATE_PATH="$certificate" uv run --no-project python -I -c '
           import base64, os
           from pathlib import Path
           Path(os.environ["CERTIFICATE_PATH"]).write_bytes(
@@ -222,7 +225,7 @@ jobs:
           test -n "$APPLE_API_KEY_ID"
           test -n "$APPLE_API_ISSUER"
           key="$RUNNER_TEMP/memhub-notary-key.p8"
-          NOTARY_KEY_PATH="$key" python3 -c '
+          NOTARY_KEY_PATH="$key" uv run --no-project python -I -c '
           import base64, os
           from pathlib import Path
           Path(os.environ["NOTARY_KEY_PATH"]).write_bytes(
@@ -305,13 +308,16 @@ jobs:
         with:
           name: runtime-app-darwin-x64
           path: memhub/incoming/darwin-x64
+      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff
+        with:
+          python-version: "3.14.11"
       - name: Verify both native macOS public-gate receipts
         env:
           MEMHUB_PUBLIC_NPM_PACKAGE: memhub-cli
           MEMHUB_PUBLIC_REPOSITORY: ${{ github.repository }}
           MEMHUB_PUBLIC_BUNDLE_ID: io.github.tencent-hunyuan.hy-memory.memhub
           MEMHUB_MACOS_PUBLIC_GATE_RECEIPT: ${{ github.workspace }}/memhub/incoming/darwin-arm64/macos-public-gate-receipt.json:${{ github.workspace }}/memhub/incoming/darwin-x64/macos-public-gate-receipt.json
-        run: python3 scripts/verify_public_release_ready.py --json
+        run: uv run --no-project python scripts/verify_public_release_ready.py --json
 
   github-release:
     needs:
